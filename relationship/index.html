@@ -97,6 +97,10 @@
   .spec pre{white-space:pre-wrap;font-family:inherit;font-size:.92rem;line-height:1.75;margin:0}
   .spec input{width:100%;border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;margin-bottom:10px}
   @media (max-width:480px){ .trade{grid-template-columns:1fr} }
+  a.btn{text-decoration:none;display:inline-block}
+  .road{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:inherit;margin-top:24px;transition:border-color .15s}
+  .road:hover{border-color:var(--accent)}
+  .road .stage-tag{align-self:flex-start}
   @media print{
     body *{visibility:hidden}
     #spec, #spec *{visibility:visible}
@@ -257,7 +261,12 @@
         <p class="muted">考試流程：① 需求盤點 → ② 供給盤點 → ③ 情境筆試（${C.questions.length} 題）→ 成績單</p>
         <p class="muted">🔒 ${C.meta.privacy}</p>
       </div>
-      <div class="row"><span></span><button class="btn" data-act="go" data-to="need">報名上課</button></div>`;
+      <div class="row"><span></span><button class="btn" data-act="go" data-to="need">報名上課</button></div>
+      <a class="card road" href="battle.html">
+        <span class="stage-tag">術科路考</span>
+        <b>🎮 親密關係討伐戰</b>
+        <span class="muted">伴侶丟出一句話，你接住它。選錯就會吃到機制。</span>
+      </a>`;
   }
 
   function renderInventory(side){
@@ -485,7 +494,7 @@
       ${renderGraduation(R)}
 
       <p class="muted">修正係數：需求 ×${S.needMultiplier}、供給 ×${S.supplyMultiplier}，再依情境題調整。${C.meta.disclaimer}</p>
-      <div class="row"><span></span><button class="btn ghost" data-act="restart">重新考一次</button></div>`;
+      <div class="row"><button class="btn ghost" data-act="restart">重新考一次</button><a class="btn" href="battle.html">筆試考完了，去路考 →</a></div>`;
   }
 
   /* ---------- 作答流程 ---------- */
