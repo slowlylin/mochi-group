@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>親密關係討伐戰</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap">
+<style>
+/* 版面：左邊是副本場地（Canvas），右邊是詠唱條＋分類紀錄；手機時上下堆疊。單一深色「副本 HUD」風格。 */
+:root{
+  --bg:#130c11; --panel:#1d1219; --panel2:#261820; --line:rgba(220,150,180,.18);
+  --fg:#e9f1ec; --dim:#93a89f; --accent:#f08cb4; --gold:#e8c27a; --bad:#ff5c74;
+  --listen:#e07aa0; --advice:#4a8fe0; --boundary:#e8a440; --joke:#48b06a; --ask:#9a7be0; --space:#4fc6c6;
+  --f-body:"Noto Sans TC","Noto Sans JP","PingFang TC","Microsoft JhengHei",sans-serif;
+  --f-disp:"Noto Serif TC","Noto Serif JP",serif;
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.6}
+.wrap{max-width:1180px;margin:0 auto;padding-block:18px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;border-bottom:1px solid var(--line);padding-bottom:14px}
+.brand{display:flex;flex-direction:column;gap:2px;min-width:0}
+.brand .eyebrow{font-size:12px;letter-spacing:.18em;color:var(--accent);font-weight:700}
+.brand h1{margin:0;font-family:var(--f-disp);font-weight:900;font-size:clamp(22px,4vw,32px);letter-spacing:.04em;text-wrap:balance}
+.brand h1 small{font-size:.6em;color:var(--gold);margin-left:.4em}
+.ctrls{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{background:none;border:0;color:var(--dim);font:inherit;font-size:13px;padding:6px 14px;cursor:pointer}
+.seg button:disabled{opacity:.4;cursor:not-allowed}
+.seg button[aria-pressed="true"]{background:var(--panel2);color:var(--fg);font-weight:700}
+.seg button:focus-visible,.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.home{color:var(--dim);font-size:13px;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 14px}
+.home:hover{color:var(--accent);border-color:var(--accent)}
+.note{font-size:13px;color:var(--dim);border-left:3px solid var(--gold);padding:8px 12px;background:var(--panel)}
+.note b{color:var(--gold)}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+@media (max-width:860px){.main{grid-template-columns:1fr}}
+.stage{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0}
+.castbar{display:flex;flex-direction:column;gap:6px;margin-bottom:10px;min-height:60px}
+.castbar .who{font-size:12px;color:var(--dim);letter-spacing:.08em}
+.castbar .name{font-size:18px;font-weight:700;line-height:1.45}
+.bar{height:8px;background:var(--panel2);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),#ffdf9e)}
+canvas#arena{display:block;width:100%;max-width:640px;aspect-ratio:1/1;margin:0 auto;border-radius:10px;touch-action:none;cursor:crosshair}
+.hud{display:flex;justify-content:space-between;font-size:13px;color:var(--dim);margin-top:8px;font-variant-numeric:tabular-nums}
+.side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.card h2{margin:0 0 8px;font-size:14px;letter-spacing:.12em;color:var(--accent)}
+.legend{display:grid;grid-template-columns:1fr;gap:6px 10px;font-size:13px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend button.pick{all:unset;display:flex;align-items:center;gap:6px;cursor:pointer;padding:6px 8px;border-radius:8px;border:1px solid var(--line)}
+.legend button.pick:hover,.legend button.pick:focus-visible{border-color:var(--accent);background:var(--panel2)}
+.legend i{width:12px;height:12px;border-radius:3px;flex-shrink:0}
+.log{display:flex;flex-direction:column;gap:8px;max-height:420px;overflow:auto;font-size:13px}
+.log .row{border-top:1px solid var(--line);padding-top:8px}
+.log .row:first-child{border-top:0;padding-top:0}
+.log .ok{color:var(--accent);font-weight:700}.log .ng{color:var(--bad);font-weight:700}
+.log .why{color:var(--dim)}
+.log .disp{color:var(--gold)}
+.empty{color:var(--dim);font-size:13px}
+.btn{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--fg);padding:9px 16px;font-weight:700}
+.btn.pri{background:var(--accent);color:#2a0816;border-color:var(--accent)}
+.btn.gold{border-color:var(--gold);color:var(--gold);background:none}
+.ov{position:absolute;inset:12px;display:flex;align-items:center;justify-content:center;background:rgba(6,10,9,.72);border-radius:10px;padding:16px;overflow:auto}
+.ovbox{max-width:540px;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:10px;text-align:center}
+.ovbox h3{margin:0;font-size:22px}
+.ovbox p{margin:0}
+.ovbox .btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:6px}
+.ovbox.death{background:#140b0e;border-color:rgba(255,92,116,.5)}
+.ovbox.death .t{font-size:34px;font-weight:900;color:var(--bad);font-family:var(--f-disp);letter-spacing:.08em}
+.ovbox.death .s{font-size:12px;letter-spacing:.3em;color:#c9a0a8}
+.ovbox.death .q{font-size:17px}
+.ovbox.death hr{border:0;border-top:1px solid rgba(255,92,116,.35);margin:4px 0;width:100%}
+.ovbox .ans{font-weight:700;color:var(--accent)}
+.ovbox .why{font-size:14px;color:var(--dim)}
+.ovbox .disp{font-size:13px;color:var(--gold)}
+.ovbox img{width:100%;border-radius:12px}
+.how{font-size:13px;color:var(--dim)}
+.how kbd{border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:12px;color:var(--fg)}
+footer{font-size:12px;color:var(--dim);border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:4px}
+footer a{color:var(--dim)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <span class="eyebrow">婚戀駕訓班・術科路考</span>
+      <h1>親密關係討伐戰<small id="modeTag"></small></h1>
+    </div>
+    <div class="ctrls">
+      <div class="seg" role="group" aria-label="難度">
+        <button id="mode-n" type="button" aria-pressed="true">普通</button>
+        <button id="mode-s" type="button" aria-pressed="false">零式</button>
+      </div>
+      <a class="home" href="index.html">← 回婚戀駕訓班</a>
+    </div>
+  </header>
+
+  <p class="note"><b>先說在前面：</b>每個人需要的回應不一樣。題目照多數情況出題，算對的是「比較安全」的回應，不是唯一解。真正的正確答案，請問你的伴侶本人。</p>
+
+  <div class="main">
+    <div class="stage">
+      <div class="castbar">
+        <span class="who">伴侶說</span>
+        <span class="name" id="castName">—</span>
+        
+      </div>
+      <canvas id="arena" width="720" height="720" aria-label="回應場地"></canvas>
+      <div class="hud"><span id="hudQ"></span><span id="hudScore"></span></div>
+      <div class="ov" id="ov"></div>
+    </div>
+    <div class="side">
+      <div class="card">
+        <h2>這一題的選項</h2>
+        <div class="legend" id="legend"></div>
+        <p class="how" style="margin:10px 0 0">沒有倒數，慢慢想。點場地上的圈圈，或直接點上面的台詞就會送出；鍵盤可以按 <kbd>1</kbd>～<kbd>5</kbd>。</p>
+      </div>
+      <div class="card">
+        <h2>討伐紀錄</h2>
+        <div class="log" id="log"><span class="empty">開始之後，每一題的正確回應和原因會記在這裡。</span></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <span>本工具為玩笑性質的教學小遊戲。親密關係沒有標準答案，題目只代表多數情況下比較安全的回應。</span>
+    <span>小麻糬發瘋產業集團・婚戀駕訓班</span>
+  </footer>
+</div>
+
+<script>
+/* ===== 題庫與設定（要改題目改這區就好） =====
+ * 每題有自己的選項（場地上會隨機排列位置）：
+ *   tag  ＝場地上顯示的短標籤（6 個字以內）
+ *   text ＝完整台詞（右側與死亡畫面顯示）
+ *   ok   ＝這個選項算對
+ *   die  ＝站在這個選項會吃到的死亡台詞（錯誤選項必填）
+ * t: n＝普通也會出、s＝零式限定
+ */
+const ITEMS = [
+  // ── 普通 ──
+  {e:'😢', line:'「我今天被主管罵了……」（眼眶紅紅的）', t:'n',
+   why:'對方還在情緒裡。先讓他說，建議等他問了再給，不然聽起來像在說「都是你的錯」。',
+   opts:[
+    {tag:'怎麼了？', text:'「怎麼了？想講給我聽嗎？」', ok:true},
+    {tag:'先抱一下', text:'（先抱住他，什麼都不說）', ok:true},
+    {tag:'你錯哪了', text:'「你是不是哪裡做錯了？」', die:'你站在主管那邊，補了第二刀。'},
+    {tag:'下次這樣做', text:'「我跟你說，你下次應該……」', die:'他要的是抱抱，你給了他一份 PowerPoint。'},
+   ]},
+  {e:'🗺️', line:'「我想去看那個展，你可以幫我查一下怎麼去嗎？」', t:'n',
+   why:'他問的是實際問題，直接幫忙就是支持。',
+   opts:[
+    {tag:'我查一下', text:'「好，我查完傳給你。」', ok:true},
+    {tag:'一起去？', text:'「要不要我陪你去？」', ok:true},
+    {tag:'自己查', text:'「你不會自己 Google 喔？」', die:'他問路，你丟給他一個 Google 首頁。'},
+    {tag:'你辛苦了', text:'「你最近是不是很累？抱抱。」', die:'他只是想問路，你把他當成急診病人。'},
+   ]},
+  {e:'😤', line:'「你怎麼又跟朋友出去，都不陪我。」（你這週已經陪了三天）', t:'n',
+   why:'說出你的需求，也讓他知道你重視他。不用因為愧疚就取消行程。',
+   opts:[
+    {tag:'說清楚', text:'「這週我們見了三天，我也需要跟朋友見面。你最近是不是比較不安？」', ok:true},
+    {tag:'約下次', text:'「今天先跟朋友出去，週六整天陪你好嗎？」', ok:true},
+    {tag:'好啦不去', text:'「好啦，那我不去了。」', die:'你取消了行程，也順便取消了自己的生活。'},
+    {tag:'你很黏', text:'「你很黏欸。」', die:'說感受跟發脾氣，中間只差一個語氣。'},
+   ]},
+  {e:'😏', line:'「你最近是不是胖了，哈哈。」', t:'n',
+   why:'不舒服就直說。笑著帶過，他會以為你不介意。',
+   opts:[
+    {tag:'我不喜歡', text:'「我不喜歡這種玩笑。」', ok:true},
+    {tag:'再說一次？', text:'「你再說一次看看？」（帶著笑，但眼神很認真）', ok:true},
+    {tag:'笑著帶過', text:'（笑一笑，不說什麼）', die:'你笑著接受了，他下次會講更大聲。'},
+    {tag:'明天減肥', text:'「真的嗎……那我明天開始少吃。」', die:'你把他的玩笑當成考核標準了。'},
+   ]},
+  {e:'🔥', line:'（晚餐燒焦了，他自己先笑出來）「我是不是很廢哈哈哈」', t:'n',
+   why:'他自己先笑，代表他想輕鬆帶過，陪他笑就好。',
+   opts:[
+    {tag:'叫外送', text:'「沒差啦，叫外送。」', ok:true},
+    {tag:'好藝術', text:'「哈哈哈，這個顏色好有藝術感。」', ok:true},
+    {tag:'火太大', text:'「你火開太大了，下次要轉小火。」', die:'他在笑，你在開檢討會。'},
+    {tag:'你不廢！', text:'「你一點都不廢！你很棒！」（非常認真）', die:'他在開玩笑，你卻認真安慰，空氣突然凝固。'},
+   ]},
+  {e:'🥖', line:'「我在考慮辭職去學做麵包，你覺得呢？」（語氣很認真）', t:'n',
+   why:'先讓他把想法講完。帳當然要算，但不是在他剛開口的時候。',
+   opts:[
+    {tag:'說說看', text:'「你怎麼會想做麵包？說給我聽。」', ok:true},
+    {tag:'存款多少', text:'「你存款夠撐多久？」', die:'他還沒講完，你已經把財務報表丟出來了。'},
+    {tag:'明天就辭', text:'「好啊！明天就辭！」', die:'支持不等於陪他一起跳崖。'},
+    {tag:'別鬧了', text:'「別鬧了，麵包能賺多少？」', die:'夢想還沒出爐，就被你關火了。'},
+   ]},
+  {e:'😴', line:'（你約他週末出去）「這週好累，可以下次嗎？」', t:'n',
+   why:'接受他的拒絕。不需要分析他為什麼累。',
+   opts:[
+    {tag:'好好休息', text:'「好，那你好好休息。」', ok:true},
+    {tag:'那下週？', text:'「好可惜，那下週？」', ok:true},
+    {tag:'不想見我？', text:'「你最近怎麼一直很累？是不是不想見我？」', die:'他說累，你聽成不愛。'},
+    {tag:'喔。', text:'「喔。」（然後已讀）', die:'一個字的「喔」，殺傷力比十句話還大。'},
+   ]},
+  {e:'🙇', line:'（你告白之後）「抱歉，我一直把你當朋友。」', t:'n',
+   why:'尊重對方的答案。難過是你的，怎麼下台也是你的選擇，給自己留個體面的台階。',
+   opts:[
+    {tag:'謝謝你', text:'「好，謝謝你告訴我。」', ok:true},
+    {tag:'宵夜你請', text:'「好吧，那朋友之間的宵夜還是你請。」', ok:true},
+    {tag:'再考慮', text:'「你再考慮一下嘛？」', die:'拒絕不是第一輪面試，沒有複試。'},
+    {tag:'我對你很好', text:'「可是我對你那麼好……」', die:'「可是我對你那麼好」不是告白，是催收。'},
+   ]},
+  {e:'😠', line:'（吵架吵到一半）「你根本都不懂我！」', t:'n',
+   why:'先讓他把話講完，或先暫停。你的解釋再有道理，他現在也聽不進去。',
+   opts:[
+    {tag:'你說我聽', text:'「好，那你說，我先聽。」', ok:true},
+    {tag:'冷靜十分鐘', text:'「我們先各自冷靜十分鐘再談，好嗎？」', ok:true},
+    {tag:'我哪裡不懂', text:'「我哪裡不懂？我明明就……」', die:'你急著證明你懂，剛好證明了你不懂。'},
+    {tag:'每次都這樣', text:'「你每次都這樣講。」', die:'「每次」兩個字，是吵架的助燃劑。'},
+   ]},
+  {e:'📞', line:'（凌晨一點，你明天要早起）「再陪我講一下電話嘛～」', t:'n',
+   why:'說清楚你需要睡覺，約好下次。硬撐著陪，明天換你崩潰。',
+   opts:[
+    {tag:'明天再聊', text:'「我明天要早起，先睡囉，下班打給你。」', ok:true},
+    {tag:'再十分鐘', text:'「再十分鐘，然後真的要睡了。」', ok:true},
+    {tag:'硬撐', text:'「好……」（撐到兩點）', die:'你硬撐到兩點，明天換你在會議上崩潰。'},
+    {tag:'直接掛掉', text:'（不說話，直接掛掉）', die:'你掛的不只是電話。'},
+   ]},
+  {e:'🤨', line:'「我朋友說你很冷淡，你是不是不喜歡他們？」', t:'n',
+   why:'說明你的相處方式，也聽聽他在擔心什麼。不需要為了證明自己而硬裝熱情。',
+   opts:[
+    {tag:'我慢熟', text:'「我只是比較慢熟，不是不喜歡他們。」', ok:true},
+    {tag:'哪裡冷淡？', text:'「他們覺得哪裡冷淡？你也這樣覺得嗎？」', ok:true},
+    {tag:'下次很熱情', text:'「好，下次我會很熱情！」', die:'你答應演一個不是你的人，演到第三次就會崩潰。'},
+    {tag:'幹嘛討好', text:'「我幹嘛要討好你朋友？」', die:'說出界線可以，但不用順便開戰。'},
+   ]},
+  {e:'🤣', line:'「我跟你說，今天同事把咖啡倒在老闆的鞋子上！」', t:'n',
+   why:'他在分享快樂，跟著他一起笑就對了。',
+   opts:[
+    {tag:'然後呢？', text:'「然後呢然後呢？老闆什麼表情？」', ok:true},
+    {tag:'拿鐵色', text:'「那雙鞋現在是拿鐵色了嗎？」', ok:true},
+    {tag:'會被開除？', text:'「你同事好可憐，會不會被開除？」', die:'他在講笑話，你在開社會新聞記者會。'},
+    {tag:'喔', text:'「喔。」', die:'他丟了一顆梗，你讓它掉在地上。'},
+   ]},
+  // ── 零式 ──
+  {e:'😶', line:'（低著頭）「沒事，你去忙吧。」', t:'s',
+   why:'「沒事」通常有事。不用追問到底，但讓他知道你在。',
+   opts:[
+    {tag:'陪你或靜靜', text:'「要我陪你，還是讓你靜一下？」', ok:true},
+    {tag:'坐旁邊', text:'（不說話，坐在他旁邊）', ok:true},
+    {tag:'真的去忙', text:'「好，那我去忙囉。」', die:'你真的去忙了。三天後你才知道那句是期末考。'},
+    {tag:'你說啊！', text:'「到底怎樣？你說啊！」', die:'你逼問的速度，比他關門的速度還快。'},
+    {tag:'幹嘛擺臉', text:'「沒事就沒事，幹嘛擺臉？」', die:'你把求救訊號當成態度問題了。'},
+   ]},
+  {e:'🤐', line:'「我現在不想講話，讓我自己待一下。」', t:'s',
+   why:'他已經說出需求了，照做就是尊重。',
+   opts:[
+    {tag:'好，我在', text:'「好，我在客廳，需要我再叫我。」', ok:true},
+    {tag:'安靜離開', text:'（點點頭，去做自己的事）', ok:true},
+    {tag:'你確定？', text:'「你確定嗎？真的不用講？」', die:'他說了不想講，你又問了第五次。'},
+    {tag:'旁邊等', text:'（坐在他旁邊，等他開口）', die:'你在旁邊盯著他，他更不想開口了。'},
+    {tag:'那我回家', text:'「好啊，那我回家了。」', die:'給空間不等於直接撤離戰場。'},
+   ]},
+  {e:'📱', line:'（哭著打來講了二十分鐘，你不知道他要建議還是安慰）', t:'s',
+   why:'不確定就問。問錯不會死，猜錯才會。',
+   opts:[
+    {tag:'聽還是想辦法', text:'「你想要我聽，還是一起想辦法？」', ok:true},
+    {tag:'我在聽', text:'「嗯，我在聽。」（讓他講完）', ok:true},
+    {tag:'三點建議', text:'「我覺得你可以這樣做，第一……」', die:'他要的是抱抱，你給了他一份 PowerPoint。'},
+    {tag:'我更慘', text:'「我上次也遇過，我那次更慘……」', die:'你把他的主場搶走了。'},
+    {tag:'別哭了', text:'「好了啦，別哭了。」', die:'「別哭了」是世界上最難執行的指令。'},
+   ]},
+  {e:'👩', line:'「我媽真的很誇張，什麼都要管！」', t:'s',
+   why:'聽就好，不要加碼罵他家人。他可以罵他媽，你不行，這是副本隱藏機制。',
+   opts:[
+    {tag:'真的很煩', text:'「聽起來真的很煩。」', ok:true},
+    {tag:'又管什麼？', text:'「她又管什麼了？」', ok:true},
+    {tag:'你媽好扯', text:'「對啊你媽真的很誇張！」', die:'你附和完，他突然開始幫他媽說話了。'},
+    {tag:'為你好', text:'「她也是為你好啦。」', die:'你幫他媽辯護，他覺得自己同時在跟兩個人吵架。'},
+    {tag:'搬出來', text:'「那你就搬出來啊。」', die:'他在抱怨，你直接丟出核彈級解法。'},
+   ]},
+  {e:'💔', line:'「我覺得我們不太適合，想分開。」', t:'s',
+   why:'你可以說出難過，但要尊重他的決定。挽留可以一次，糾纏不行。',
+   opts:[
+    {tag:'難過但尊重', text:'「我很難過，但我尊重你的決定。」', ok:true},
+    {tag:'好好結束', text:'「可以告訴我原因嗎？我想好好結束。」', ok:true},
+    {tag:'我可以改', text:'「不要，我可以改！」', die:'挽留可以一次，糾纏不行。'},
+    {tag:'早就知道', text:'「我早就知道你會這樣。」', die:'最後一刻還在補刀，下台的背影就不好看了。'},
+    {tag:'你會後悔', text:'「你一定會後悔。」', die:'分手不是詛咒大會。'},
+   ]},
+  {e:'🍻', line:'（說好今晚看電影）「欸，我朋友臨時約我喝酒……」', t:'s',
+   why:'說好的事被臨時取消，你有權說不行，或要求改期。這不是控制，是履約。',
+   opts:[
+    {tag:'說好了', text:'「我們說好今晚看電影的，不行喔。」', ok:true},
+    {tag:'週六補我', text:'「那你要補我一場，這週六。」', ok:true},
+    {tag:'一起去喝', text:'「那我跟你一起去喝。」', ok:true},
+    {tag:'沒關係', text:'「好啊沒關係，你去吧。」', die:'你說沒關係，然後默默記帳三年。'},
+    {tag:'隨便你', text:'「隨便你。」', die:'「隨便你」翻成白話文是：你完了。'},
+   ]},
+  {e:'👻', line:'「你為什麼就不能像我前任一樣……」', t:'s',
+   why:'被比較就直說你不舒服，或請他具體說他要什麼。',
+   opts:[
+    {tag:'不想被比較', text:'「我不喜歡被比較。」', ok:true},
+    {tag:'直接說', text:'「你希望我哪裡不一樣？直接說就好。」', ok:true},
+    {tag:'我學他', text:'「好，那我學他。」', die:'你不是前任的替代品，你是新的版本。'},
+    {tag:'回去找他', text:'「那你回去找他啊。」', die:'說感受可以，但不用直接送分手門票。'},
+    {tag:'我前任也', text:'「我前任也比你好。」', die:'歡迎來到前任比較大賽，雙方都是輸家。'},
+   ]},
+  {e:'🎉', line:'「我升職了！！」', t:'s',
+   why:'他要的是一起開心。',
+   opts:[
+    {tag:'吃好料！', text:'「恭喜！走，今晚吃好的！」', ok:true},
+    {tag:'就知道你行', text:'「我就知道你可以！」', ok:true},
+    {tag:'加薪多少', text:'「加薪多少？」', die:'你第一句就問他薪水加多少。'},
+    {tag:'會更忙嗎', text:'「那你以後會不會更忙，都沒時間陪我？」', die:'他在慶祝，你在擔心排班。'},
+    {tag:'開始理財', text:'「那你要開始存錢了，我跟你說……」', die:'他升職，你升級成理財顧問。'},
+   ]},
+  {e:'💼', line:'「你覺得我該不該換工作？我想聽你的意見。」', t:'s',
+   why:'他明確在問意見，這時候給建議就是支持。最後的決定權還是他的。',
+   opts:[
+    {tag:'說看法', text:'「我覺得可以考慮，因為……但最後還是你決定。」', ok:true},
+    {tag:'你傾向？', text:'「你自己傾向哪邊？我們一起分析。」', ok:true},
+    {tag:'都可以', text:'「都可以啊，你決定就好。」', die:'他要你的意見，你給了他一張空白支票。'},
+    {tag:'現在就辭', text:'「換！現在就辭！」', die:'你幫他做了人生決定，責任也要一起扛嗎？'},
+    {tag:'不准換', text:'「不要換，現在景氣很差。」', die:'意見可以給，但不用直接蓋章否決。'},
+   ]},
+  {e:'🤒', line:'（生病在家）「好難受……」', t:'s',
+   why:'問他需要什麼，或直接行動。',
+   opts:[
+    {tag:'需要什麼？', text:'「你需要什麼？藥、粥，還是我過去？」', ok:true},
+    {tag:'買粥過去', text:'「我買粥過去，你躺著。」', ok:true},
+    {tag:'多喝熱水', text:'「多喝熱水。」', die:'「多喝熱水」，人類史上最敷衍的醫療建議。'},
+    {tag:'叫你別熬夜', text:'「早就叫你不要熬夜了。」', die:'他在發燒，你在翻舊帳。'},
+    {tag:'傳貼圖', text:'（傳一個抱抱貼圖）', die:'貼圖不會退燒。'},
+   ]},
+  {e:'🚫', line:'「戴套好不舒服，這次就好嘛？」', t:'s',
+   why:'你的身體你決定，不戴就不做。這不是不信任他，是保護自己。',
+   opts:[
+    {tag:'不戴不做', text:'「不戴就不做。」', ok:true},
+    {tag:'換款式', text:'「那我們去挑薄一點的，今天還是要戴。」', ok:true},
+    {tag:'這次就好', text:'「好吧，這次就好。」', die:'「這次就好」，這句話的有效期限通常是永遠。'},
+    {tag:'事後吃藥', text:'「沒關係，我事後吃藥。」', die:'舒服是他的，副作用是你的。'},
+   ]},
+  {e:'🥺', line:'「你最近怎麼都不黏我了？」（其實你只是需要公休）', t:'s',
+   why:'說清楚你需要獨處，不是不愛他。不說，他只會自己腦補。',
+   opts:[
+    {tag:'我需要公休', text:'「我最近需要多一點自己的時間，不是不愛你。」', ok:true},
+    {tag:'各做各的', text:'「你可以來我旁邊，我們各做各的事就好。」', ok:true},
+    {tag:'你想太多', text:'「沒有啊，你想太多。」', die:'你不說，他只會自己腦補一整晚。'},
+    {tag:'整天陪你', text:'「好啦，那我們今天整天在一起。」', die:'你硬撐營業，三天後就會想打烊。'},
+    {tag:'不要那麼黏', text:'「你可以不要那麼黏嗎？」', die:'實話可以說，但不用用丟的。'},
+   ]},
+];
+const NOWHERE = '站在中間不是中立，是已讀不回。';
+const ZONE_COLORS = ['#e07aa0','#4a8fe0','#e8a440','#48b06a','#9a7be0','#4fc6c6'];
+const MODES = {
+  n:{name:'普通', count:10, cast:9},
+  s:{name:'零式', count:12, cast:6},
+};
+const TIERS = [  // 由上往下第一個符合
+  {min:1,   title:'親密關係討伐者', line:'伴侶看到你會安心。'},
+  {min:0.7, title:'合格駕駛',       line:'偶爾踩雷，但對方願意等你。'},
+  {min:0.4, title:'見習駕駛',       line:'建議多問一句「你現在需要什麼？」'},
+  {min:0.01,title:'建議重修',       line:'月老已經在門口等你了。'},
+];
+
+/* ===== 遊戲本體 ===== */
+const LS=k=>{try{return localStorage.getItem(k)}catch(e){return null}}, SS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let mode = LS('ib_mode')==='s'?'s':'n';
+const $=id=>document.getElementById(id);
+const cv=$('arena'), cx=cv.getContext('2d'), W=cv.width, H=cv.height, C={x:W/2,y:H/2};
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+// 目前這一題的選項（已打亂位置），每個帶字母與顏色
+const zonePos=()=>{ const zs=G.cur||[], R=W*0.37; return zs.map((z,i)=>{ const a=-Math.PI/2+i*2*Math.PI/zs.length; return {...z,x:C.x+Math.cos(a)*R,y:C.y+Math.sin(a)*R}; }); };
+const ZR=W*0.105;
+let G={state:'idle'};
+
+const okTexts=it=>it.opts.filter(o=>o.ok).map(o=>o.text).join('<br>');
+const LETTERS='ABCDEF';
+
+function applyMode(){
+  $('mode-n').setAttribute('aria-pressed',mode==='n'); $('mode-s').setAttribute('aria-pressed',mode==='s');
+  $('modeTag').textContent = MODES[mode].name;
+  renderLegend();
+  renderLog(); hud();
+  if(G.state==='idle') showReady();
+  modeBtns();
+}
+function renderLegend(){
+  $('legend').innerHTML = G.cur && ['cast','pause','dead'].includes(G.state)
+    ? G.cur.map((z,i)=>`<button class="pick" type="button" data-i="${i}"><i style="background:${z.col};width:12px;height:12px;border-radius:3px;flex-shrink:0"></i><b>${z.letter}</b>&nbsp;${z.opt.text}</button>`).join('')
+    : '<span class="empty">每一題都有自己的回應選項，開始之後會顯示在這裡。</span>';
+}
+function hud(){ const n=MODES[mode].count; $('hudQ').textContent = G.q? `第 ${Math.min(G.idx+1,n)} / ${n} 題` : ''; $('hudScore').textContent = G.q? `接對 ${G.correct} 題` : ''; }
+function renderLog(){
+  const L=$('log');
+  if(!G.log||!G.log.length){ L.innerHTML='<span class="empty">開始之後，每一題的正確回應和原因會記在這裡。</span>'; return; }
+  L.innerHTML=G.log.slice().reverse().map(r=>`<div class="row"><span class="${r.ok?'ok':'ng'}">${r.ok?'✓':'✗'} ${r.it.e} ${r.it.line}</span><br><span class="disp">你：${r.pick?r.pick.text:'（站在中間）'}</span><br>→ ${okTexts(r.it)}<br><span class="why">${r.it.why}</span></div>`).join('');
+}
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function pickQuestions(){
+  const m=MODES[mode];
+  if(mode==='n') return shuffle(ITEMS.filter(i=>i.t==='n')).slice(0,m.count);
+  const hard=shuffle(ITEMS.filter(i=>i.t==='s')).slice(0,8), easy=shuffle(ITEMS.filter(i=>i.t==='n')).slice(0,m.count-8);
+  return shuffle(hard.concat(easy));
+}
+function ov(html, cls){ const o=$('ov'); o.hidden=false; o.innerHTML=`<div class="ovbox ${cls||''}">${html}</div>`; }
+function hideOv(){ $('ov').hidden=true; }
+function showReady(){
+  ov(`<h3>伴侶向你發起了對話</h3><p class="how">${mode==='n'?'普通：每題 4 個回應，10 題。':'零式：每題 4～5 個回應，12 題，還有「沒事，你去忙吧」這種地獄題。'}</p><p class="how">沒有倒數，慢慢想。點你要說的那句話，選錯就會吃到機制。</p><div class="btns"><button class="btn pri" id="go" type="button">開始討伐</button></div>`);
+  $('go').onclick=start;
+}
+function start(){
+  G={state:'cast', tap:null, q:pickQuestions(), idx:0, correct:0, log:[], p:{x:C.x,y:C.y+W*0.12}, target:null, t0:performance.now()/1000, castLen:MODES[mode].cast+1, flash:null};
+  hideOv(); renderLog(); hud(); setCast(); modeBtns();
+}
+function modeBtns(){ const busy=['cast','pause','dead'].includes(G.state); ['mode-n','mode-s'].forEach(id=>{ $(id).disabled=busy; }); }
+function setCast(){
+  const it=G.q[G.idx]; $('castName').textContent=it.line;
+  G.cur = shuffle(it.opts.slice()).map((opt,i)=>({opt, letter:LETTERS[i], col:ZONE_COLORS[i%ZONE_COLORS.length]}));
+  renderLegend();
+}
+// 點選後讓角色走過去，抵達後判定
+function choose(i){
+  if(G.state!=='cast' || G.pending!=null) return;
+  const z=zonePos()[i]; if(!z) return;
+  G.pending=i; G.target={x:z.x,y:z.y};
+}
+function resolve(){
+  const it=G.q[G.idx];
+  const inZone = G.pending!=null ? zonePos()[G.pending] : zonePos().find(z=>Math.hypot(G.p.x-z.x,G.p.y-z.y)<ZR);
+  G.pending=null;
+  const ok = !!(inZone && inZone.opt.ok);
+  G.log.push({it,ok,pick:inZone?inZone.opt:null}); renderLog();
+  if(ok){ G.correct++; G.flash={x:inZone.x,y:inZone.y,t:performance.now()/1000}; G.state='pause'; G.resumeAt=performance.now()/1000+1.4; hud(); return; }
+  G.state='dead'; G.dead={pick:inZone?inZone.opt:null}; modeBtns();
+  showDeath(); hud();
+}
+function showDeath(){
+  const it=G.q[G.idx], pick=G.dead.pick;
+  const quip = !pick ? NOWHERE : (pick.die || '這不是他要的回應。');
+  ov(`<span class="t">你已經死了</span><span class="s">YOU DIED</span><p class="q">${quip}</p><hr><p>${it.e} ${it.line}</p><p class="disp">你：${pick?pick.text:'（站在中間）'}</p><p class="ans">比較安全的回應：<br>${okTexts(it)}</p><p class="why">${it.why}</p><div class="btns"><button class="btn pri" id="cont" type="button">繼續（Space）</button></div>`,'death');
+  $('cont').onclick=next;
+}
+function next(){
+  hideOv(); G.idx++;
+  if(G.idx>=G.q.length){ finish(); return; }
+  G.state='cast'; G.pending=null; G.target=null; G.p={x:C.x,y:C.y+W*0.12}; setCast(); hud();
+}
+function tierOf(c,n){ const r=c/n; return TIERS.find(t=>r>=t.min) || {title:'',line:''}; }
+function rr(x,X,Y,w,h,r){ x.beginPath(); x.moveTo(X+r,Y); x.arcTo(X+w,Y,X+w,Y+h,r); x.arcTo(X+w,Y+h,X,Y+h,r); x.arcTo(X,Y+h,X,Y,r); x.arcTo(X,Y,X+w,Y,r); x.closePath(); }
+function drawLicense(){
+  const n=G.q.length, c=G.correct, score=Math.round(c/n*100), SP=c===0, tier=tierOf(c,n);
+  const w=1200,h=760, el=document.createElement('canvas'); el.width=w; el.height=h; const x=el.getContext('2d');
+  const F='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+  const AC=SP?'#9aa7b4':'#f08cb4', GOLD=SP?'#c8d0d8':'#e8c27a', TXT='#f4eef1', DIM=SP?'#8a949c':'#b0939f', BOX=SP?'#1e2328':'#30182a', BG=SP?'#111417':'#170c14';
+  x.fillStyle=BG; rr(x,0,0,w,h,36); x.fill();
+  x.strokeStyle=SP?'rgba(154,167,180,.35)':'rgba(240,140,180,.3)'; x.lineWidth=2; rr(x,1,1,w-2,h-2,36); x.stroke();
+  x.textAlign='left'; x.textBaseline='alphabetic';
+  x.fillStyle=AC; x.font=`700 24px ${F}`; x.fillText(`親密關係討伐戰・${MODES[mode].name}`, 56, 78);
+  const L=SP?'《已讀不回》專業證照':'婚戀駕訓班・婚戀駕照'; x.font=`900 46px ${F}`; x.fillStyle=GOLD; x.fillText(L, 56, 136);
+  x.strokeStyle=GOLD; x.lineWidth=5; x.beginPath(); x.arc(w-96,96,40,0,Math.PI*2); x.stroke(); x.lineWidth=2; x.beginPath(); x.arc(w-96,96,32,0,Math.PI*2); x.stroke();
+  x.fillStyle=GOLD; x.font=`900 34px ${F}`; x.textAlign='center'; x.textBaseline='middle'; x.fillText(SP?'讀':'戀', w-96, 98); x.textAlign='left'; x.textBaseline='alphabetic';
+  x.strokeStyle=SP?'rgba(154,167,180,.3)':'rgba(240,140,180,.25)'; x.beginPath(); x.moveTo(56,190); x.lineTo(w-56,190); x.stroke();
+  x.fillStyle=DIM; x.font=`500 22px ${F}`; x.fillText('難度', 56, 242); x.textAlign='right'; x.fillText('考試日期', w-56, 242); x.textAlign='left';
+  x.fillStyle=TXT; x.font=`700 34px ${F}`; x.fillText(MODES[mode].name, 56, 290);
+  const d=new Date(); x.textAlign='right'; x.font=`700 30px ${F}`; x.fillText(`${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}`, w-56, 290); x.textAlign='left';
+  const bw=(w-112-48)/3, by=325, bh=130;
+  [['最終成績',String(score),'分',AC],['接對題數',`${c}/${n}`,'題',AC],['結果',SP?'特殊資格':score>=60?'合格':'不及格','',SP?GOLD:score>=60?AC:'#ff5c74']].forEach(([k,v,u,col],i)=>{
+    const bx=56+i*(bw+24); x.fillStyle=BOX; rr(x,bx,by,bw,bh,22); x.fill();
+    x.textAlign='center'; x.fillStyle=DIM; x.font=`500 21px ${F}`; x.fillText(k, bx+bw/2, by+44);
+    x.font=`900 50px ${F}`; const vw=x.measureText(v).width; x.font=`500 22px ${F}`; const uw=u?x.measureText(u).width+8:0; const sx=bx+bw/2-(vw+uw)/2;
+    x.textAlign='left'; x.fillStyle=col; x.font=`900 50px ${F}`; x.fillText(v,sx,by+104); if(u){ x.fillStyle=DIM; x.font=`500 22px ${F}`; x.fillText(u,sx+vw+8,by+104); }
+  });
+  x.textAlign='center';
+  if(SP){ x.fillStyle=TXT; x.font=`700 27px ${F}`;
+    x.fillText('「本持證人具有讓每一句話都接錯的罕見天賦。」', w/2, 528);
+    x.fillText('「凡其回覆過的訊息，對方皆需重新解讀。」', w/2, 580); }
+  else { x.fillStyle=GOLD; x.font=`900 40px ${F}`; x.fillText(tier.title, w/2, 530); x.fillStyle=TXT; x.font=`500 25px ${F}`; x.fillText(tier.line, w/2, 578); }
+  x.strokeStyle=SP?'rgba(154,167,180,.3)':'rgba(240,140,180,.25)'; x.beginPath(); x.moveTo(56,640); x.lineTo(w-56,640); x.stroke();
+  x.textAlign='left'; x.fillStyle=DIM; x.font=`500 22px ${F}`; x.fillText('小麻糬發瘋產業集團', 56, 696);
+  x.textAlign='right'; x.fillStyle=AC; x.font=`700 22px ${F}`; x.fillText('真正的正確答案，請問你的伴侶本人', w-56, 696);
+  return {url:el.toDataURL('image/png'), score};
+}
+function finish(){ G.state='end'; G.cur=null; renderLegend(); $('castName').textContent='—'; modeBtns(); showEnd(); }
+function showEnd(){
+  let lic=null; try{ lic=drawLicense(); }catch(e){}
+  G.licURL=lic&&lic.url;
+  ov(`<h3>討伐結束：${lic?lic.score:''}分</h3>${lic?`<img src="${lic.url}" alt="婚戀駕照"><p class="how">手機可以長按圖片儲存</p>`:''}<div class="btns">${lic?`<button class="btn gold" id="save" type="button">📸 存駕照</button>`:''}<button class="btn pri" id="again" type="button">再打一次</button></div>`);
+  if(lic) $('save').onclick=()=>{ const a=document.createElement('a'); a.href=G.licURL; a.download='婚戀駕照.png'; document.body.appendChild(a); a.click(); a.remove(); };
+  $('again').onclick=start;
+}
+
+// 輸入：點圈圈、點台詞，或按數字鍵
+addEventListener('keydown',e=>{
+  if(e.code==='Space'&&G.state==='dead'){ e.preventDefault(); next(); return; }
+  const n=parseInt(e.key,10); if(n>=1&&n<=6) choose(n-1);
+});
+cv.addEventListener('pointerdown',e=>{
+  if(G.state!=='cast') return;
+  const r=cv.getBoundingClientRect(), px=(e.clientX-r.left)/r.width*W, py=(e.clientY-r.top)/r.height*H;
+  G.tap={x:px,y:py,t:performance.now()/1000};
+  const i=zonePos().findIndex(z=>Math.hypot(px-z.x,py-z.y)<ZR);
+  if(i>=0) choose(i);
+});
+$('legend').addEventListener('click',e=>{ const b=e.target.closest('button.pick'); if(b) choose(+b.dataset.i); });
+
+function emoji(x,s,X,Y){ x.font=`${s}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; x.textAlign='center'; x.textBaseline='middle'; x.fillText(X,Y.x,Y.y); }
+let last=performance.now()/1000;
+function frame(){
+  const now=performance.now()/1000, dt=Math.min(0.05,now-last); last=now;
+  if(G.state==='cast'||G.state==='pause'){
+    let vx=0, vy=0;
+    if(G.target){ const dx=G.target.x-G.p.x, dy=G.target.y-G.p.y, L=Math.hypot(dx,dy); if(L>4){ vx=dx/L; vy=dy/L; } else G.target=null; }
+    const L=Math.hypot(vx,vy)||1, sp=W*0.42;
+    G.p.x=Math.max(20,Math.min(W-20,G.p.x+vx/L*sp*dt)); G.p.y=Math.max(20,Math.min(H-20,G.p.y+vy/L*sp*dt));
+  }
+  if(G.state==='cast' && G.pending!=null && !G.target) resolve();
+  if(G.state==='pause' && now>=G.resumeAt) next();
+  draw(now); requestAnimationFrame(frame);
+}
+function draw(now){
+  const x=cx; x.clearRect(0,0,W,H);
+  x.fillStyle='#1a0f16'; x.fillRect(0,0,W,H);
+  x.strokeStyle='rgba(220,150,180,.07)'; x.lineWidth=1; for(let i=40;i<W;i+=40){ x.beginPath(); x.moveTo(i,0); x.lineTo(i,H); x.stroke(); x.beginPath(); x.moveTo(0,i); x.lineTo(W,i); x.stroke(); }
+  x.strokeStyle='rgba(240,140,180,.35)'; x.lineWidth=3; x.beginPath(); x.arc(C.x,C.y,W*0.47,0,Math.PI*2); x.stroke();
+  if(['cast','pause','dead'].includes(G.state)) zonePos().forEach(p=>{ const col=p.col;
+    x.fillStyle=col+'33'; x.strokeStyle=col; x.lineWidth=4; x.beginPath(); x.arc(p.x,p.y,ZR,0,Math.PI*2); x.fill(); x.stroke();
+    x.fillStyle=col; x.font='900 34px "Noto Sans TC",sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText(p.letter, p.x, p.y-16);
+    x.fillStyle='#f6f1f3'; let fs=22; x.font=`700 ${fs}px "Noto Sans TC",sans-serif`; while(x.measureText(p.opt.tag).width>ZR*1.8&&fs>14){fs--; x.font=`700 ${fs}px "Noto Sans TC",sans-serif`;}
+    x.fillText(p.opt.tag, p.x, p.y+20);
+  });
+  if(G.flash && now-G.flash.t<0.8){ const a=1-(now-G.flash.t)/0.8; x.strokeStyle=`rgba(240,140,180,${a})`; x.lineWidth=10; x.beginPath(); x.arc(G.flash.x,G.flash.y,ZR+10*(1-a)+6,0,Math.PI*2); x.stroke();
+    x.fillStyle=`rgba(240,140,180,${a})`; x.font='900 34px "Noto Sans TC",sans-serif'; x.textAlign='center'; x.fillText('接住了',C.x,C.y+ZR+40); }
+  x.fillStyle='#2b1824'; x.strokeStyle='#e8c27a'; x.lineWidth=3; x.beginPath(); x.arc(C.x,C.y,46,0,Math.PI*2); x.fill(); x.stroke();
+  emoji(x,48,'💞',C);
+  if(G.state==='cast'||G.state==='dead'){ const it=G.q[G.idx]; x.fillStyle='rgba(19,12,17,.85)'; rr(x,C.x-74,C.y-150,148,92,16); x.fill(); x.strokeStyle='#e8c27a'; x.lineWidth=2; x.stroke(); emoji(x,60,it.e,{x:C.x,y:C.y-104}); }
+  if(G.p){ x.fillStyle='#ffffff'; x.strokeStyle='#2a0816'; x.lineWidth=4; x.beginPath(); x.arc(G.p.x,G.p.y,15,0,Math.PI*2); x.fill(); x.stroke();
+    x.fillStyle='#f08cb4'; x.font='700 18px "Noto Sans TC",sans-serif'; x.textAlign='center'; x.textBaseline='bottom'; x.fillText('你',G.p.x,G.p.y-18);
+    if(G.tap && now-G.tap.t<0.6){ const a=1-(now-G.tap.t)/0.6; x.strokeStyle=`rgba(255,255,255,${a})`; x.lineWidth=3; x.beginPath(); x.arc(G.tap.x,G.tap.y,8+22*(1-a),0,Math.PI*2); x.stroke(); }
+    if(G.target){ x.strokeStyle='rgba(255,255,255,.4)'; x.setLineDash([6,6]); x.beginPath(); x.moveTo(G.p.x,G.p.y); x.lineTo(G.target.x,G.target.y); x.stroke(); x.setLineDash([]); } }
+}
+
+$('mode-n').onclick=()=>{ if(['cast','pause','dead'].includes(G.state)) return; mode='n'; SS('ib_mode',mode); G={state:'idle'}; applyMode(); };
+$('mode-s').onclick=()=>{ if(['cast','pause','dead'].includes(G.state)) return; mode='s'; SS('ib_mode',mode); G={state:'idle'}; applyMode(); };
+window.__ib={get G(){return G}, start, next, zonePos, ITEMS};
+applyMode(); requestAnimationFrame(frame);
+</script>
+</body></html>
