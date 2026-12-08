@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>婚戀駕訓班——自我認知筆試</title>
+<style>
+  :root{
+    --bg:#faf7f2; --card:#fff; --ink:#2b2622; --muted:#8a8178; --line:#ece6dd;
+    --need:#d9774f; --need-soft:#f3d3c4; --supply:#4f87b0; --supply-soft:#cfe0ec;
+    --accent:#6b5b95; --warn:#b5562f; --ok:#4a8a63; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+    line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:720px;margin:0 auto;padding:20px 16px 80px}
+  h1{font-size:1.7rem;margin:.2em 0 0}
+  h2{font-size:1.25rem;margin:.2em 0 .4em}
+  h3{font-size:1.05rem;margin:1.4em 0 .5em}
+  .sub{color:var(--muted);margin:0 0 1em}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin:14px 0}
+  .muted{color:var(--muted);font-size:.9rem}
+  .btn{appearance:none;border:0;border-radius:999px;padding:12px 22px;font-size:1rem;cursor:pointer;
+    background:var(--accent);color:#fff;font-weight:600}
+  .btn.ghost{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
+  .btn:disabled{opacity:.4;cursor:default}
+  .row{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-top:18px}
+  .stage-tag{display:inline-block;font-size:.8rem;font-weight:700;color:var(--accent);
+    background:#ece8f5;border-radius:999px;padding:3px 10px}
+
+  /* 需求／供給盤點 */
+  .item{border:1.5px solid var(--line);border-radius:12px;margin:8px 0;background:#fff;transition:border-color .15s}
+  .item.on{border-color:var(--cur,#999)}
+  .item-head{all:unset;display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;cursor:pointer;box-sizing:border-box}
+  .check{width:22px;height:22px;border-radius:6px;border:1.5px solid #cfc7bc;display:grid;place-items:center;
+    font-size:14px;color:#fff;flex:none}
+  .item.on .check{background:var(--cur);border-color:var(--cur)}
+  .item-name{font-weight:600}
+  .item-desc{color:var(--muted);font-size:.82rem}
+  .item-lv{margin-left:auto;font-size:.85rem;color:var(--cur);font-weight:600;white-space:nowrap}
+  .levels{display:flex;gap:6px;padding:0 14px 12px}
+  .lvbtn{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:8px 0;font-size:.95rem;cursor:pointer}
+  .lvbtn.clr{flex:.6;color:var(--muted)}
+  .lvbtn.sel{background:var(--cur);border-color:var(--cur);color:#fff;font-weight:700}
+
+  /* 情境題 */
+  .progress{height:6px;background:var(--line);border-radius:99px;overflow:hidden;margin:10px 0 4px}
+  .progress>div{height:100%;background:var(--accent);transition:width .25s}
+  .q-text{font-size:1.15rem;font-weight:600;margin:.6em 0 1em}
+  .opt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;
+    padding:14px 16px;margin:8px 0;font-size:1rem;cursor:pointer;color:var(--ink)}
+  .opt:hover{border-color:var(--accent)}
+  .opt.sel{border-color:var(--accent);background:#f3f0fa;font-weight:600}
+
+  /* 圖表 */
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.85rem;color:var(--muted);margin-bottom:8px}
+  .sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+  .bar-row{display:grid;grid-template-columns:7.5em 1fr 2.6em;gap:8px;align-items:center;margin:7px 0;font-size:.88rem}
+  .bar-label{text-align:right;color:var(--ink);line-height:1.2}
+  .bars{display:flex;flex-direction:column;gap:2px}
+  .track{height:10px;background:#f2eee8;border-radius:99px;overflow:hidden}
+  .fill{height:100%;border-radius:99px}
+  .val{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.8rem;text-align:right}
+  .div-track{position:relative;height:16px;background:#f2eee8;border-radius:4px}
+  .div-mid{position:absolute;left:50%;top:-3px;bottom:-3px;width:1.5px;background:#bdb4a8}
+  .div-fill{position:absolute;top:2px;bottom:2px;border-radius:3px}
+  .axis{display:grid;grid-template-columns:7.5em 1fr 2.6em;gap:8px;font-size:.75rem;color:var(--muted)}
+  .axis>div:nth-child(2){display:flex;justify-content:space-between}
+
+  .summary{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px}
+  .stat{background:#f7f4ef;border-radius:10px;padding:10px;text-align:center}
+  .stat b{display:block;font-size:1.4rem;font-variant-numeric:tabular-nums}
+  .stat span{font-size:.78rem;color:var(--muted)}
+  .verdict{font-size:1.15rem;font-weight:700;margin:.2em 0}
+  .note{border-left:3px solid var(--line);padding:6px 12px;margin:8px 0;font-size:.93rem}
+  .note.warn{border-color:var(--warn)}
+  .note.ds{border-color:var(--accent)}
+  .note small{display:block;color:var(--muted);font-size:.8rem}
+  textarea{width:100%;min-height:110px;border:1.5px solid var(--line);border-radius:10px;padding:10px;font:inherit;resize:vertical}
+  .reflect{font-size:1.2rem;font-weight:700;text-align:center;margin:.4em 0 .8em}
+  @media (max-width:480px){
+    .bar-row,.axis{grid-template-columns:5.6em 1fr 2.4em}
+    .summary{grid-template-columns:1fr 1fr}
+  }
+  .opt small{display:block;color:var(--muted);font-size:.82rem;font-weight:400;margin-top:2px}
+  .lv-desc{padding:0 14px 12px;font-size:.85rem;color:var(--cur)}
+  .note.info{border-color:var(--supply)}
+  .note.ok{border-color:var(--ok)}
+  .trade{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+  .trade>div{background:#f7f4ef;border-radius:10px;padding:10px 12px}
+  .trade b{display:block;font-size:.85rem;margin-bottom:4px}
+  .trade ul{margin:0;padding-left:1.1em}
+  .grad{text-align:center}
+  .grad .issuer{color:var(--muted);font-size:.85rem;letter-spacing:.1em}
+  .spec{background:#fffdf8;border:1.5px dashed #c9a96e;border-radius:12px;padding:16px;margin-top:12px}
+  .spec pre{white-space:pre-wrap;font-family:inherit;font-size:.92rem;line-height:1.75;margin:0}
+  .spec input{width:100%;border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;margin-bottom:10px}
+  @media (max-width:480px){ .trade{grid-template-columns:1fr} }
+  @media print{
+    body *{visibility:hidden}
+    #spec, #spec *{visibility:visible}
+    #spec{position:absolute;left:0;top:0;width:100%;border:none}
+    #spec input, #spec .no-print{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script src="config.js"></script>
+<script>
+(function(){
+  const C = window.QUIZ_CONFIG;
+  const S = C.scoring;
+  const ITEMS = C.items;
+  const SCORED = ITEMS.filter(i=>i.mode!=='match');   // 進供需計分
+  const MATCH  = ITEMS.filter(i=>i.mode==='match');   // 規格比對，不計分
+  const app = document.getElementById('app');
+  const COLOR = { need:'var(--need)', supply:'var(--supply)' };
+
+  // sub = 是否正在作答追問題；order = 每題選項的顯示順序
+  const state = { step:'intro', need:{}, supply:{}, answers:{}, qIndex:0, sub:false, order:{}, applicant:'' };
+
+  const fmt = n => (Math.round(n*10)/10).toFixed(1);
+  const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+  const tpl = (s, d) => s.replace(/\{(\w+)\}/g, (_,k)=> d[k] ?? '');
+
+  /* ---------- 題目工具 ---------- */
+  // 所有題目（含追問題）
+  function allQuestions(){
+    const list = [];
+    C.questions.forEach(q=>{
+      list.push(q);
+      q.options.forEach(o=>{ if(o.followUp) list.push(o.followUp); });
+    });
+    return list;
+  }
+  function shuffled(n){
+    const a = [...Array(n).keys()];
+    if(!S.shuffleOptions) return a;
+    for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+    return a;
+  }
+  function ensureOrder(){
+    allQuestions().forEach(q=>{ if(!state.order[q.id]) state.order[q.id] = shuffled(q.options.length); });
+  }
+  function mainQ(){ return C.questions[state.qIndex]; }
+  function chosenFollowUp(q){
+    const a = state.answers[q.id];
+    return a!=null ? q.options[a].followUp : null;
+  }
+  function currentQ(){
+    const q = mainQ();
+    return state.sub ? chosenFollowUp(q) : q;
+  }
+
+  /* ---------- 程度刻度 ---------- */
+  function anchorText(item, side, v){
+    const a = item.anchors[side];
+    if(v===1) return a[0];
+    if(v===3) return a[1];
+    if(v===5) return a[2];
+    if(v===2) return `介於「${a[0]}」和「${a[1]}」之間`;
+    if(v===4) return `介於「${a[1]}」和「${a[2]}」之間`;
+    return '';
+  }
+
+  /* ---------- 計分 ---------- */
+  function compute(){
+    const delta = { need:{}, supply:{} };
+    ITEMS.forEach(i=>{ delta.need[i.key]=0; delta.supply[i.key]=0; });
+    const contradictions = [], overcommits = [], asymmetries = [];
+
+    // 只計算「實際作答路徑」上的題目（換掉主答案後，舊的追問答案不算）
+    const answered = [];
+    C.questions.forEach(q=>{
+      if(state.answers[q.id]==null) return;
+      answered.push(q);
+      const f = chosenFollowUp(q);
+      if(f && state.answers[f.id]!=null) answered.push(f);
+    });
+
+    answered.forEach(q=>{
+      const o = q.options[state.answers[q.id]];
+      const w = S.questionWeights[q.id] ?? q.weight ?? 1;
+      ['need','supply'].forEach(side=>{
+        const eff = (o.effects||{})[side] || {};
+        Object.keys(eff).forEach(k=>{ delta[side][k] += eff[k]*w; });
+      });
+      (o.contradicts||[]).forEach(c=>{
+        const raw = state[c.side][c.item]||0;
+        const hit = c.when==='high' ? raw>=S.highThreshold : raw<=S.lowThreshold;
+        if(hit) contradictions.push({ topic:q.topic, answer:o.text, msg:c.msg });
+      });
+      if(o.overcommit) overcommits.push({ topic:q.topic, msg:o.overcommit });
+      if(o.asymmetry) asymmetries.push({ topic:q.topic, msg:o.asymmetry });
+      // o.dims（決策層、特質層）預留，目前不計分
+    });
+
+    // 角色互換題：多組累積才判定
+    const signals = [];
+    Object.keys(C.pairs).forEach(g=>{
+      const qs = C.questions.filter(q=>q.pair && q.pair.group===g);
+      const self = qs.find(q=>q.pair.role==='self'), partner = qs.find(q=>q.pair.role==='partner');
+      if(!self||!partner) return;
+      const a = state.answers[self.id], b = state.answers[partner.id];
+      if(a==null||b==null) return;
+      const gap = self.options[a].level - partner.options[b].level;
+      if(gap >= S.doubleStandardThreshold){
+        signals.push({ title:C.pairs[g].title, msg:tpl(C.pairs[g].msg,{gap}),
+          detail:`你自己：「${self.options[a].text}」／對伴侶：「${partner.options[b].text}」` });
+      }
+    });
+    const doubles = signals.length >= S.doubleStandardMinPairs ? signals : [];
+    const weakSignal = signals.length > 0 && signals.length < S.doubleStandardMinPairs;
+
+    const rows = SCORED.map(it=>{
+      const rn = state.need[it.key]||0, rs = state.supply[it.key]||0;
+      const an = clamp(rn*S.needMultiplier + delta.need[it.key], 0, S.maxScore);
+      const as = clamp(rs*S.supplyMultiplier + delta.supply[it.key], 0, S.maxScore);
+      return { key:it.key, label:it.label, rn, rs, an, as, gap: an-as, dn:delta.need[it.key] };
+    });
+
+    const hidden = rows.filter(r=>r.rn===0 && r.dn>=S.hiddenNeedDelta)
+      .map(r=>tpl(C.comments.hiddenNeed,{label:r.label}));
+
+    const th = C.comments.trade.threshold;
+    // 交易結構用原始自評，不套修正係數
+    const imports = rows.filter(r=>r.rn - r.rs >= th).sort((a,b)=>(b.rn-b.rs)-(a.rn-a.rs));
+    const exports = rows.filter(r=>r.rs - r.rn >= th).sort((a,b)=>(b.rs-b.rn)-(a.rs-a.rn));
+
+    const match = MATCH.map(it=>{
+      const raw = state.need[it.key]||0, d = delta.need[it.key];
+      return { item:it, raw, d };
+    });
+
+    const tot = rows.reduce((t,r)=>({rn:t.rn+r.rn, rs:t.rs+r.rs, an:t.an+r.an, as:t.as+r.as}),{rn:0,rs:0,an:0,as:0});
+    return { rows, match, imports, exports, contradictions, overcommits, asymmetries, doubles, weakSignal, hidden, tot };
+  }
+
+  /* ---------- 畫面 ---------- */
+  function render(keepScroll){
+    const y = window.scrollY;
+    const f = { intro:renderIntro, need:()=>renderInventory('need'), supply:()=>renderInventory('supply'),
+                quiz:renderQuiz, result:renderResult }[state.step];
+    app.innerHTML = f();
+    window.scrollTo({top: keepScroll ? y : 0});
+  }
+
+  function renderIntro(){
+    return `
+      <h1>🚗💍 ${C.meta.title}</h1>
+      <p class="sub">${C.meta.subtitle}</p>
+      <div class="card">
+        ${C.meta.intro.map(p=>`<p>${p}</p>`).join('')}
+        <p class="muted">考試流程：① 需求盤點 → ② 供給盤點 → ③ 情境筆試（${C.questions.length} 題）→ 成績單</p>
+        <p class="muted">🔒 ${C.meta.privacy}</p>
+      </div>
+      <div class="row"><span></span><button class="btn" data-act="go" data-to="need">報名上課</button></div>`;
+  }
+
+  function renderInventory(side){
+    const data = state[side];
+    const isNeed = side==='need';
+    const card = it=>{
+      const v = data[it.key]||0;
+      return `<div class="item ${v?'on':''}" style="--cur:${COLOR[side]}">
+        <button class="item-head" data-act="toggle" data-side="${side}" data-key="${it.key}">
+          <span class="check">${v?'✓':''}</span>
+          <span><div class="item-name">${it.label}</div><div class="item-desc">${it.desc}</div></span>
+          <span class="item-lv">${v?`${v} 級`:''}</span>
+        </button>
+        ${v?`<div class="levels">${[1,2,3,4,5].map(n=>`<button class="lvbtn ${v===n?'sel':''}"
+            data-act="level" data-side="${side}" data-key="${it.key}" data-v="${n}">${n}</button>`).join('')}
+            <button class="lvbtn clr" title="取消勾選" data-act="clear" data-side="${side}" data-key="${it.key}">✕</button></div>
+          <div class="lv-desc">${anchorText(it, side, v)}</div>`:''}
+      </div>`;
+    };
+    const list = SCORED.map(card).join('')
+      + (isNeed && MATCH.length ? `<h3>📐 規格比對（不計分）</h3>
+          <p class="muted">這幾項兩個人共用同一個旋鈕，不算誰給誰，只看你們的偏好合不合。</p>
+          ${MATCH.map(card).join('')}` : '');
+    const count = SCORED.filter(i=>data[i.key]).length;
+    return `
+      <span class="stage-tag">第${isNeed?'一':'二'}階段・${isNeed?'需求盤點':'供給盤點'}</span>
+      <h2>${isNeed?'你希望伴侶提供什麼？':'你覺得自己可以為伴侶提供什麼？'}</h2>
+      <p class="muted">${isNeed
+        ? '勾選你想要的，再調整程度。每一級都有具體描述，照你真正想要的程度選。'
+        : '同一張清單，換你當供應商。請照你「長期做得到」的程度選，不是狀態最好的那一天。'}</p>
+      ${list}
+      <div class="row">
+        <button class="btn ghost" data-act="go" data-to="${isNeed?'intro':'need'}">上一步</button>
+        <span class="muted">已勾 ${count} 項</span>
+        <button class="btn" data-act="go" data-to="${isNeed?'supply':'quiz'}">下一步</button>
+      </div>`;
+  }
+
+  function renderQuiz(){
+    const i = state.qIndex, n = C.questions.length;
+    const q = currentQ();
+    const ans = state.answers[q.id];
+    const order = state.order[q.id];
+    const isLast = i===n-1;
+    // 最後一題：選了有追問的選項，要先答完追問才能交卷
+    const needFollow = !state.sub && ans!=null && q.options[ans].followUp;
+    const canSubmit = isLast && ans!=null && !needFollow;
+    return `
+      <span class="stage-tag">第三階段・情境筆試</span>
+      <div class="progress"><div style="width:${(i/n)*100}%"></div></div>
+      <div class="muted">${i+1} / ${n}${state.sub?'・追問':''}</div>
+      <div class="q-text">${q.text}</div>
+      ${order.map(k=>{ const o=q.options[k]; return `<button class="opt ${ans===k?'sel':''}" data-act="answer" data-k="${k}">
+          ${o.text}${o.cost?`<small>代價：${o.cost}</small>`:''}</button>`; }).join('')}
+      <p class="muted">請選最接近你「真的會做」的，不是「應該做」的。</p>
+      <div class="row">
+        <button class="btn ghost" data-act="prevq">上一題</button>
+        ${ans!=null && !canSubmit ? `<button class="btn ghost" data-act="nextq">下一題</button>`:''}
+        ${canSubmit ? `<button class="btn" data-act="go" data-to="result">交卷</button>`:''}
+      </div>`;
+  }
+
+  function barChart(rows, side){
+    const max = S.maxScore;
+    const rawKey = side==='need'?'rn':'rs', adjKey = side==='need'?'an':'as';
+    const shown = rows.filter(r=>r[rawKey]>0 || r[adjKey]>0);
+    if(!shown.length) return `<p class="muted">這一區是空的。</p>`;
+    return `
+      <div class="legend">
+        <span><i class="sw" style="background:var(--${side}-soft)"></i>原始自評</span>
+        <span><i class="sw" style="background:var(--${side})"></i>修正後</span>
+      </div>
+      ${shown.map(r=>`
+        <div class="bar-row">
+          <div class="bar-label">${r.label}</div>
+          <div class="bars">
+            <div class="track"><div class="fill" style="width:${r[rawKey]/max*100}%;background:var(--${side}-soft)"></div></div>
+            <div class="track"><div class="fill" style="width:${r[adjKey]/max*100}%;background:var(--${side})"></div></div>
+          </div>
+          <div class="val">${fmt(r[rawKey])}<br>${fmt(r[adjKey])}</div>
+        </div>`).join('')}`;
+  }
+
+  function gapChart(rows){
+    const max = S.maxScore;
+    const shown = rows.filter(r=>r.an>0||r.as>0);
+    if(!shown.length) return `<p class="muted">沒有可比較的項目。</p>`;
+    return `
+      <div class="legend">
+        <span><i class="sw" style="background:var(--need)"></i>要的比給的多</span>
+        <span><i class="sw" style="background:var(--supply)"></i>給的比要的多</span>
+      </div>
+      <div class="axis"><div></div><div><span>給得多</span><span>0</span><span>要得多</span></div><div></div></div>
+      ${shown.map(r=>{
+        const w = Math.abs(r.gap)/max*50;
+        const pos = r.gap>=0 ? `left:50%;width:${w}%;background:var(--need)` : `right:50%;width:${w}%;background:var(--supply)`;
+        return `<div class="bar-row">
+          <div class="bar-label">${r.label}</div>
+          <div class="div-track"><div class="div-mid"></div><div class="div-fill" style="${pos}"></div></div>
+          <div class="val">${r.gap>0?'+':''}${fmt(r.gap)}</div>
+        </div>`;}).join('')}`;
+  }
+
+  function specText(R){
+    const G = C.comments.graduation, cm = C.comments;
+    const lv = (it, side, v) => `${v} 級：${anchorText(it, side, v)}`;
+    const needs = SCORED.filter(i=>state.need[i.key]).sort((a,b)=>state.need[b.key]-state.need[a.key]);
+    const sups  = SCORED.filter(i=>state.supply[i.key]).sort((a,b)=>state.supply[b.key]-state.supply[a.key]);
+    const L = [];
+    L.push(G.specTitle);
+    L.push(`申請人：${state.applicant || '＿＿＿＿'}`);
+    L.push(`受理單位：霞海城隍廟・月老`);
+    L.push('');
+    L.push(G.sections.need);
+    needs.length ? needs.forEach(i=>L.push(`・${i.label}｜${lv(i,'need',state.need[i.key])}`)) : L.push('・無特別需求');
+    L.push('');
+    L.push(G.sections.supply);
+    sups.length ? sups.forEach(i=>L.push(`・${i.label}｜${lv(i,'supply',state.supply[i.key])}`)) : L.push('・（未填寫）');
+    if(MATCH.length){
+      L.push('');
+      L.push(G.sections.match);
+      MATCH.forEach(i=>{ const v = state.need[i.key]; L.push(`・${i.label}｜${v ? lv(i,'need',v) : '未填寫'}`); });
+    }
+    L.push('');
+    L.push(G.sections.trade);
+    L.push(`・進口：${R.imports.map(r=>r.label).join('、') || '無'}`);
+    L.push(`・出口：${R.exports.map(r=>r.label).join('、') || '無'}`);
+    L.push('');
+    L.push(`備註：${G.specNote}${cm.ratioNote}`);
+    L.push(G.warning);
+    L.push(G.disclaimer);
+    L.push(`—— ${G.issuer} 婚戀駕訓班 敬上`);
+    return L.join('\n');
+  }
+
+  function renderGraduation(R){
+    const G = C.comments.graduation;
+    return `<div class="card grad">
+        <div class="issuer">${G.issuer}</div>
+        <h2>${G.title}</h2>
+        ${G.lines.map(l=>`<p>${l}</p>`).join('')}
+        <p class="muted">${G.disclaimer}</p>
+        <div class="spec" id="spec" style="text-align:left">
+          <input id="applicant" placeholder="申請人名稱（月老需要知道是誰）" value="${state.applicant.replace(/"/g,'&quot;')}">
+          <pre id="spec-text">${specText(R).replace(/&/g,'&amp;').replace(/</g,'&lt;')}</pre>
+          <div class="row no-print">
+            <button class="btn ghost" data-act="copyspec">複製規格書</button>
+            <button class="btn" data-act="printspec">列印／存成 PDF</button>
+          </div>
+          <p class="muted no-print" id="copy-msg"></p>
+        </div>
+      </div>`;
+  }
+
+  function renderResult(){
+    const R = compute(), cm = C.comments, t = R.tot;
+    const ratio = t.an>0 ? t.as/t.an : Infinity;
+    const ov = cm.overall.find(o=>ratio>=o.min) || cm.overall[cm.overall.length-1];
+    const hasSelfCheck = R.contradictions.length || R.hidden.length || R.overcommits.length;
+
+    return `
+      <h1>📋 成績單</h1>
+      <p class="sub">不是等級、不是排名，只是一張帳。</p>
+
+      <div class="card">
+        <div class="verdict">${ov.title}</div>
+        <p>${ov.text}</p>
+        ${t.rn<=cm.lowNeed.maxTotal ? `<p>${cm.lowNeed.text}</p>`:''}
+        <div class="summary">
+          <div class="stat"><b style="color:var(--need)">${fmt(t.an)}</b><span>修正後總需求（原始 ${fmt(t.rn)}）</span></div>
+          <div class="stat"><b style="color:var(--supply)">${fmt(t.as)}</b><span>修正後總供給（原始 ${fmt(t.rs)}）</span></div>
+          <div class="stat"><b>${isFinite(ratio)?Math.round(ratio*100)+'%':'—'}</b><span>供給 ÷ 需求</span></div>
+        </div>
+        <p class="muted">${cm.ratioNote}<br>${cm.marketNote}<br>${cm.pairNote}</p>
+      </div>
+
+      <div class="card"><h3 style="margin-top:0">需求：原始 vs 修正後</h3>${barChart(R.rows,'need')}</div>
+      <div class="card"><h3 style="margin-top:0">供給：原始 vs 修正後</h3>${barChart(R.rows,'supply')}</div>
+
+      <div class="card">
+        <h3 style="margin-top:0">各項供需落差</h3>
+        ${gapChart(R.rows)}
+        ${R.asymmetries.map(a=>`<div class="note info">${a.msg}</div>`).join('')}
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0">${cm.trade.title}</h3>
+        <p class="muted">${cm.trade.intro}</p>
+        ${R.imports.length||R.exports.length ? `<div class="trade">
+          <div><b style="color:var(--need)">${cm.trade.importLabel}</b>${R.imports.length?`<ul>${R.imports.map(r=>`<li>${r.label}</li>`).join('')}</ul>`:'<span class="muted">無</span>'}</div>
+          <div><b style="color:var(--supply)">${cm.trade.exportLabel}</b>${R.exports.length?`<ul>${R.exports.map(r=>`<li>${r.label}</li>`).join('')}</ul>`:'<span class="muted">無</span>'}</div>
+        </div>` : `<p>${cm.trade.empty}</p>`}
+      </div>
+
+      ${R.match.length ? `<div class="card">
+        <h3 style="margin-top:0">📐 規格欄位（不計分）</h3>
+        ${R.match.map(m=>`<div class="note info"><b>${m.item.label}</b>：${m.raw ? `${m.raw} 級・${anchorText(m.item,'need',m.raw)}` : '沒有填寫'}
+          ${m.d>=0.3 ? `<small>情境題顯示，你實際需要的公休時間可能比自評更多。</small>` : m.d<=-0.3 ? `<small>情境題顯示，你可能比自評更喜歡黏在一起。</small>` : ''}</div>`).join('')}
+        <p class="muted">這一欄不分高低，只是規格。找一個旋鈕轉在差不多位置的人，比什麼都重要。</p>
+      </div>` : ''}
+
+      <div class="card">
+        <h3 style="margin-top:0">🔍 自評 vs 情境題</h3>
+        ${hasSelfCheck
+          ? R.contradictions.map(c=>`<div class="note warn">${c.msg}<small>你選了「${c.answer}」</small></div>`).join('')
+            + R.hidden.map(h=>`<div class="note warn">${h}</div>`).join('')
+            + R.overcommits.map(o=>`<div class="note warn">${o.msg}</div>`).join('')
+          : `<p>${cm.noContradiction}</p>`}
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0">⚖️ 對自己與對伴侶的標準</h3>
+        ${R.doubles.length
+          ? R.doubles.map(d=>`<div class="note ds"><b>${d.title}</b>：${d.msg}<small>${d.detail}</small></div>`).join('')
+          : `<p>${R.weakSignal ? cm.weakDoubleStandard : cm.noDoubleStandard}</p>`}
+      </div>
+
+      <div class="card">
+        <p class="muted" style="text-align:center">最後一題，不計分</p>
+        <div class="reflect">${cm.reflection}</div>
+        <textarea placeholder="寫給自己看的，不會被儲存。"></textarea>
+        <p class="muted">${cm.single}</p>
+      </div>
+
+      ${renderGraduation(R)}
+
+      <p class="muted">修正係數：需求 ×${S.needMultiplier}、供給 ×${S.supplyMultiplier}，再依情境題調整。${C.meta.disclaimer}</p>
+      <div class="row"><span></span><button class="btn ghost" data-act="restart">重新考一次</button></div>`;
+  }
+
+  /* ---------- 作答流程 ---------- */
+  function goNext(){
+    const q = mainQ();
+    if(!state.sub && chosenFollowUp(q)){ state.sub = true; return true; }
+    if(state.qIndex < C.questions.length-1){ state.qIndex++; state.sub = false; return true; }
+    return false;
+  }
+  function goPrev(){
+    if(state.sub){ state.sub = false; return; }
+    if(state.qIndex===0){ state.step = 'supply'; return; }
+    state.qIndex--;
+    state.sub = !!chosenFollowUp(mainQ()) && state.answers[chosenFollowUp(mainQ()).id]!=null;
+  }
+
+  /* ---------- 互動 ---------- */
+  app.addEventListener('click', e=>{
+    const b = e.target.closest('[data-act]'); if(!b) return;
+    const d = b.dataset;
+    switch(d.act){
+      case 'go':
+        if(d.to==='quiz'){ ensureOrder(); state.sub = false; }
+        state.step = d.to; render(); break;
+      case 'toggle':
+        // 點項目名稱只負責勾選，不會取消（避免想確認時誤退貨）
+        if(!state[d.side][d.key]) state[d.side][d.key] = S.defaultLevel;
+        render(true); break;
+      case 'clear':
+        state[d.side][d.key] = 0; render(true); break;
+      case 'level':
+        state[d.side][d.key] = +d.v; render(true); break;
+      case 'answer': {
+        const q = currentQ();
+        state.answers[q.id] = +d.k;
+        render(true);
+        const isLastStop = state.qIndex===C.questions.length-1 && (state.sub || !chosenFollowUp(q));
+        if(!isLastStop) setTimeout(()=>{ if(goNext()) render(); }, 220);
+        break;
+      }
+      case 'prevq': goPrev(); render(); break;
+      case 'nextq': if(goNext()) render(); break;
+      case 'copyspec': {
+        const txt = document.getElementById('spec-text').innerText;
+        const msg = document.getElementById('copy-msg');
+        const done = ()=>{ msg.textContent = '已複製，可以貼給月老了 🧧'; };
+        const fallback = ()=>{
+          const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta);
+          ta.select(); try{ document.execCommand('copy'); done(); }catch(_){ msg.textContent='複製失敗，請手動選取文字。'; }
+          ta.remove();
+        };
+        if(navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(txt).then(done, fallback); }
+        else fallback();
+        break;
+      }
+      case 'printspec': window.print(); break;
+      case 'restart':
+        Object.assign(state, { step:'intro', need:{}, supply:{}, answers:{}, qIndex:0, sub:false, order:{}, applicant:'' });
+        render(); break;
+    }
+  });
+
+  app.addEventListener('input', e=>{
+    if(e.target.id!=='applicant') return;
+    state.applicant = e.target.value;
+    document.getElementById('spec-text').textContent = specText(compute());
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
